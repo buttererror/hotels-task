@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {type ChangeEvent, useState} from 'react'
 import './App.css'
 
 // TODO:
@@ -27,7 +27,7 @@ function HotelTable({hotels}: HotelTableProps) {
     const [query, setQuery] = useState<string>("");
     const [sortType, setSortType] = useState<SortTypes>("random");
     // keep the filtered array sorted
-    const sorted = [...hotels].sort((a: Hotel, b: Hotel) => {
+    const sorted: Hotel[] = [...hotels].sort((a: Hotel, b: Hotel) => {
         if (sortType === SORT_TYPES.ASCENDING) {
             return a.price - b.price
         }
@@ -38,29 +38,29 @@ function HotelTable({hotels}: HotelTableProps) {
     });
     const filtered: Hotel[] = sorted.filter(h => {
             if (!query) return !query;
-            return h.name.toLowerCase().includes(query.toLowerCase()) || h.city.toLowerCase().includes(query.toLowerCase())
+            return h.name.toLowerCase().includes(query.toLowerCase() as string) || h.city.toLowerCase().includes(query.toLowerCase() as string)
         }
     );
 
     return (
-        <div className="table-container">
+        <div className="container">
             <div className="table-header-actions">
                 <input className='input'
                        type="text" placeholder="Search hotels by name or city..."
                        value={query}
-                       onChange={e => setQuery(e.target.value)}/>
+                       onChange={(e: ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}/>
                 <div>
                     <button onClick={() => setSortType(SORT_TYPES.ASCENDING)}>
-                        ⬆Sort by price (ascending)
+                        ⬇ Sort by price (ascending)
 
                     </button>
                     <button onClick={() => setSortType(SORT_TYPES.DESCENDING)}>
-                        ⬇Sort by price (descending)
+                        ⬆ Sort by price (descending)
                     </button>
                 </div>
 
             </div>
-            <div>
+            <div className="table-container">
                 <table className="table">
                     <thead>
                     <tr>
@@ -77,11 +77,10 @@ function HotelTable({hotels}: HotelTableProps) {
                             <td className="table-data">{h.price}</td>
                         </tr>
                     )}
-                    {!filtered.length && (<tr className="no-data">
-                        <td>No Data</td>
-                    </tr>)}
                     </tbody>
                 </table>
+                {!filtered.length && (
+                    <div className="no-data">No Data</div>)}
             </div>
         </div>
     )
@@ -90,6 +89,83 @@ function HotelTable({hotels}: HotelTableProps) {
 function App() {
     return (
         <>
+            {/* imported here instead of a file to include the styles when sharing this file */}
+            <style>
+                {`
+                button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
+.app {
+    width: 100%;
+}
+.table-container {
+    padding: 40px 0;
+    height: 400px;
+    width: 100%;
+}
+.table-actions {
+    display: flex;
+
+}
+.table {
+    width: 100%;
+}
+.table-data {
+    padding: 10px;
+    text-align: left;
+
+}
+.input {
+    height: 35px;
+    padding: 0 15px;
+    width: 400px;
+
+}
+.table-body {
+    min-height: 400px;
+}
+.table-row {
+    line-height: 40px;
+}
+.no-data {
+    width: 100%;
+    text-align: center;
+}
+.table-header-actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+                `}
+            </style>
             <header className="app-header"></header>
             <main className="app">
                 <HotelTable hotels={HOTELS}></HotelTable>
