@@ -1,4 +1,4 @@
-import {type ChangeEvent, useState} from 'react'
+import {type ChangeEvent, useMemo, useState} from 'react'
 import './App.css'
 
 // TODO:
@@ -15,7 +15,7 @@ const SORT_TYPES = {
     DESCENDING: 'descending',
     RANDOM: 'random',
 }
-type SortTypes = (typeof SORT_TYPES[keyof typeof SORT_TYPES]);
+type SortTypes = (typeof SORT_TYPES)[keyof typeof SORT_TYPES];
 const HOTELS: Hotel[] = [
     {id: 1, name: "Agoda Palace", city: "Bangkok", price: 120},
     {id: 2, name: "Seaside View", city: "Phuket", price: 80},
@@ -27,41 +27,54 @@ function HotelTable({hotels}: HotelTableProps) {
     const [query, setQuery] = useState<string>("");
     const [sortType, setSortType] = useState<SortTypes>("random");
     // keep the filtered array sorted
-    const sorted: Hotel[] = [...hotels].sort((a: Hotel, b: Hotel) => {
-        if (sortType === SORT_TYPES.ASCENDING) {
-            return a.price - b.price
-        }
-        if (sortType === SORT_TYPES.DESCENDING) {
-            return b.price - a.price
-        }
-        return -1
-    });
-    const filtered: Hotel[] = sorted.filter(h => {
-            if (!query) return !query;
-            return h.name.toLowerCase().includes(query.toLowerCase() as string) || h.city.toLowerCase().includes(query.toLowerCase() as string)
-        }
-    );
+    // useMemo is added to show what we do in case of optimization but this case doesn't need useMemo
+    // because we don't have another dependencies in the page that may render
+    const sorted: Hotel[] = useMemo(() => {
+        return [...hotels].sort((a: Hotel, b: Hotel) => {
+            if (sortType === SORT_TYPES.ASCENDING) {
+                return a.price - b.price
+            }
+            if (sortType === SORT_TYPES.DESCENDING) {
+                return b.price - a.price
+            }
+            return -1
+        });
+    }, [hotels, sortType]);
+    const filtered: Hotel[] = useMemo(() => {
+        if (!query) return sorted;
+        return sorted.filter(h => {
+                return h.name.toLowerCase().includes(query.toLowerCase()) || h.city.toLowerCase().includes(query.toLowerCase())
+            }
+        );
+    }, [sorted, query])
 
     return (
         <div className="container">
             <div className="table-header-actions">
                 <input className='input'
                        type="text" placeholder="Search hotels by name or city..."
+                       aria-label="Search hotels by name or city"
                        value={query}
                        onChange={(e: ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)}/>
                 <div>
-                    <button onClick={() => setSortType(SORT_TYPES.ASCENDING)}>
+                    <button onClick={() => setSortType(SORT_TYPES.ASCENDING)}
+                            aria-label="Sort hotels by price ascending"
+                    >
                         ⬇ Sort by price (ascending)
 
                     </button>
-                    <button onClick={() => setSortType(SORT_TYPES.DESCENDING)}>
+                    <button onClick={() => setSortType(SORT_TYPES.DESCENDING)}
+                            aria-label="Sort hotels by price descening"
+                    >
                         ⬆ Sort by price (descending)
                     </button>
                 </div>
 
             </div>
             <div className="table-container">
-                <table className="table">
+                <table className="table"
+                       aria-label="Hotel search results table showing name, city, and price"
+                >
                     <thead>
                     <tr>
                         {TableHeader.map((value: string) => (
@@ -77,10 +90,10 @@ function HotelTable({hotels}: HotelTableProps) {
                             <td className="table-data">{h.price}</td>
                         </tr>
                     )}
+                    {!filtered.length && (
+                        <tr className="no-data"><td className="table-data" colSpan={3}>No Data</td></tr>)}
                     </tbody>
                 </table>
-                {!filtered.length && (
-                    <div className="no-data">No Data</div>)}
             </div>
         </div>
     )
@@ -155,8 +168,9 @@ button:focus-visible {
 .table-row {
     line-height: 40px;
 }
-.no-data {
-    width: 100%;
+.no-data .table-data {
+    // width: 100%;
+    
     text-align: center;
 }
 .table-header-actions {
