@@ -14,7 +14,7 @@ const SORT_TYPES = {
     ASCENDING: 'ascending',
     DESCENDING: 'descending',
     RANDOM: 'random',
-}
+} as const;
 type SortTypes = (typeof SORT_TYPES)[keyof typeof SORT_TYPES];
 const HOTELS: Hotel[] = [
     {id: 1, name: "Agoda Palace", city: "Bangkok", price: 120},
@@ -23,9 +23,9 @@ const HOTELS: Hotel[] = [
 ];
 
 function HotelTable({hotels}: HotelTableProps) {
-    const TableHeader: TableHeader = ["name", "city", "price"];
+    const tableHeader: TableHeader = ["name", "city", "price"];
     const [query, setQuery] = useState<string>("");
-    const [sortType, setSortType] = useState<SortTypes>("random");
+    const [sortType, setSortType] = useState<SortTypes>(SORT_TYPES.RANDOM);
     // keep the filtered array sorted
     // useMemo is added to show what we do in case of optimization but this case doesn't need useMemo
     // because we don't have another dependencies in the page that may render
@@ -37,13 +37,15 @@ function HotelTable({hotels}: HotelTableProps) {
             if (sortType === SORT_TYPES.DESCENDING) {
                 return b.price - a.price
             }
-            return -1
+            return 0;
         });
     }, [hotels, sortType]);
     const filtered: Hotel[] = useMemo(() => {
-        if (!query) return sorted;
+        // case in-sensitive and skipped spaces search
+        const q = query.trim().toLowerCase();
+        if (!q) return sorted;
         return sorted.filter(h => {
-                return h.name.toLowerCase().includes(query.toLowerCase()) || h.city.toLowerCase().includes(query.toLowerCase())
+                return h.name.toLowerCase().includes(q) || h.city.toLowerCase().includes(q)
             }
         );
     }, [sorted, query])
@@ -77,7 +79,7 @@ function HotelTable({hotels}: HotelTableProps) {
                 >
                     <thead>
                     <tr>
-                        {TableHeader.map((value: string) => (
+                        {tableHeader.map((value: string) => (
                             <th className="table-data" key={value}>{value}</th>
                         ))}
                     </tr>
